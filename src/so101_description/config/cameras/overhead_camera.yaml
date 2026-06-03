@@ -1,0 +1,31 @@
+# Author: Vahid Behtaji <vahidbehtaji2013@gmail.com>
+# Simulated overhead camera (fixed external, parent: world)
+# Frame: overhead_camera_link / overhead_camera_optical_frame
+
+camera:
+  name: overhead_camera
+  parent_frame: world
+  child_frame: overhead_camera_link
+  optical_frame: overhead_camera_optical_frame
+
+  # Centred above pick_target_link (world); matches camera_mounts.xacro
+  mount:
+    xyz: [0.25, 0.0, 0.22]
+    rpy: [0.0, 1.5708, 0.0]  # look straight down at workspace / gripper
+
+  image:
+    width: 640
+    height: 480
+    fps: 30
+
+  # Placeholder intrinsics — replace after calibration
+  intrinsics:
+    camera_matrix:
+      rows: 3
+      cols: 3
+      data: [554.25, 0.0, 320.5, 0.0, 554.25, 240.5, 0.0, 0.0, 1.0]
+    distortion_model: plumb_bob
+    distortion_coefficients: [0.0, 0.0, 0.0, 0.0, 0.0]
+
+  # Perception → MoveIt: express grasp target in base_link
+  target_frame_for_moveit: base_link

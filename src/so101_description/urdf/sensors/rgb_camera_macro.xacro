@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<!-- Author: Vahid Behtaji <vahidbehtaji2013@gmail.com> -->
+<!-- Standard RGB camera macro (REP-103 optical frame convention). -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="rgb_camera" params="parent link_name xyz:='0 0 0' rpy:='0 0 0' width:=0.04 height:=0.03 depth:=0.02">
+    <joint name="${link_name}_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${link_name}_link"/>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+    </joint>
+
+    <link name="${link_name}_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="${depth} ${width} ${height}"/>
+        </geometry>
+        <material name="camera_housing">
+          <color rgba="0.15 0.45 0.95 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="${depth} ${width} ${height}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="0.05"/>
+        <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/>
+      </inertial>
+    </link>
+
+    <!-- REP-103: optical Z forward, X right, Y down -->
+    <joint name="${link_name}_optical_joint" type="fixed">
+      <parent link="${link_name}_link"/>
+      <child link="${link_name}_optical_frame"/>
+      <origin xyz="0 0 0" rpy="-1.5708 0 -1.5708"/>
+    </joint>
+
+    <link name="${link_name}_optical_frame"/>
+  </xacro:macro>
+
+</robot>

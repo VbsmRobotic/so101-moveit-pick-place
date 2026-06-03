@@ -1,0 +1,80 @@
+<?xml version="1.0"?>
+<!-- Author: Vahid Behtaji <vahidbehtaji2013@gmail.com> -->
+<!--
+  Camera mount options for SO101 pick-and-place quiz.
+
+  camera_mode:
+    - none       : robot only (vendor URDF)
+    - overhead   : fixed external camera (world frame)
+    - eye_in_hand: holder + HBVCAM F2170HD 32 mm wrist camera on gripper
+    - both       : overhead + eye-in-hand holder
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find so101_description)/urdf/sensors/camera_holder_macro.xacro"/>
+
+  <!-- Overhead: centred above pick_target_link -->
+  <xacro:property name="overhead_xyz" value="0.25 0.0 0.22"/>
+  <xacro:property name="overhead_rpy" value="0 1.5708 0"/>
+
+  <!-- Jaw-centre reference on gripper -->
+  <xacro:property name="gripper_center_xyz" value="0.010 0.009 -0.012"/>
+  <xacro:property name="gripper_center_rpy" value="0 0 0"/>
+
+  <!--
+    Holder mount on top screw-hole flat (measured from wrist_roll_follower STL).
+    holder_mount_rpy: tuned orientation incl. -180 deg Z.
+    holder_mount_xyz includes offsets along holder local axes (-X, +Y).
+  -->
+  <xacro:property name="holder_mount_xyz" value="-0.002683 0.046179 -0.027"/>
+  <xacro:property name="holder_mount_rpy" value="1.570796 0 -1.522114"/>
+
+  <!-- HBVCAM in official holder STL: hole centre + lens through plate (-n) -->
+  <xacro:property name="wrist_camera_xyz" value="-0.017034 -0.000247 0.017489"/>
+  <xacro:property name="wrist_camera_rpy" value="-3.069912 -1.570797 -2.098671"/>
+
+  <xacro:macro name="so101_cameras" params="camera_mode:=overhead">
+
+    <xacro:if value="${camera_mode == 'overhead' or camera_mode == 'both'}">
+      <xacro:include filename="$(find so101_description)/urdf/sensors/rgb_camera_macro.xacro"/>
+      <xacro:rgb_camera
+        parent="world"
+        link_name="overhead_camera"
+        xyz="${overhead_xyz}"
+        rpy="${overhead_rpy}"
+        width="0.024"
+        height="0.024"
+        depth="0.018"/>
+    </xacro:if>
+
+    <xacro:if value="${camera_mode == 'eye_in_hand' or camera_mode == 'both'}">
+
+      <!-- Grasp / holder reference point on gripper -->
+      <link name="gripper_center_link"/>
+      <joint name="gripper_center_joint" type="fixed">
+        <parent link="gripper_link"/>
+        <child link="gripper_center_link"/>
+        <origin xyz="${gripper_center_xyz}" rpy="${gripper_center_rpy}"/>
+      </joint>
+
+      <!-- Holder bolted to gripper top screw-hole flat (parent: gripper_center_link) -->
+      <xacro:so101_camera_holder link_name="camera_holder"/>
+
+      <joint name="camera_holder_joint" type="fixed">
+        <parent link="gripper_center_link"/>
+        <child link="camera_holder_link"/>
+        <origin xyz="${holder_mount_xyz}" rpy="${holder_mount_rpy}"/>
+      </joint>
+
+      <xacro:include filename="$(find so101_description)/urdf/sensors/wrist_uvc_camera_macro.xacro"/>
+      <xacro:wrist_uvc_camera
+        parent="camera_holder_link"
+        link_name="wrist_camera"
+        xyz="${wrist_camera_xyz}"
+        rpy="${wrist_camera_rpy}"/>
+
+    </xacro:if>
+
+  </xacro:macro>
+
+</robot>

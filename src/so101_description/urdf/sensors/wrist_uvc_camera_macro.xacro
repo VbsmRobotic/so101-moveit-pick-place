@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<!-- Author: Vahid Behtaji <vahidbehtaji2013@gmail.com> -->
+<!--
+  HBVCAM F2170HD (32x32 mm USB UVC) — SO-ARM101 wrist camera kit.
+  Specs: 1080p, OV2720, 86 deg wide-angle (4 mm lens), four M2 corner holes.
+  Parent: camera_holder_link (bolted through holder plate opening).
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="wrist_cam_pcb" value="0.032"/>
+  <xacro:property name="wrist_cam_pcb_thick" value="0.0016"/>
+  <xacro:property name="wrist_cam_lens_d" value="0.014"/>
+  <xacro:property name="wrist_cam_lens_h" value="0.010"/>
+  <!-- Small shift along +Z (lens axis) so PCB/lens sit in plate recess -->
+  <xacro:property name="wrist_cam_visual_z" value="0.004"/>
+
+  <xacro:macro name="wrist_uvc_camera" params="parent link_name:=wrist_camera xyz:='0 0 0' rpy:='0 0 0'">
+    <joint name="${link_name}_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${link_name}_link"/>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+    </joint>
+
+    <link name="${link_name}_link">
+      <!-- PCB: 32 x 32 mm, thin axis = +Z (lens side) -->
+      <visual>
+        <origin xyz="0 0 ${wrist_cam_visual_z + wrist_cam_pcb_thick * 0.5}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${wrist_cam_pcb} ${wrist_cam_pcb} ${wrist_cam_pcb_thick}"/>
+        </geometry>
+        <material name="wrist_cam_pcb_mat">
+          <color rgba="0.15 0.75 0.25 1.0"/>
+        </material>
+      </visual>
+      <!-- Lens barrel (centered on PCB, protrudes +Z through holder opening) -->
+      <visual>
+        <origin xyz="0 0 ${wrist_cam_visual_z + wrist_cam_pcb_thick + wrist_cam_lens_h * 0.5}" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${wrist_cam_lens_d * 0.5}" length="${wrist_cam_lens_h}"/>
+        </geometry>
+        <material name="wrist_cam_lens_mat">
+          <color rgba="0.25 0.55 0.95 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${(wrist_cam_pcb_thick + wrist_cam_lens_h) * 0.5}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${wrist_cam_pcb} ${wrist_cam_pcb} ${wrist_cam_pcb_thick + wrist_cam_lens_h}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 ${wrist_cam_pcb_thick * 0.5}" rpy="0 0 0"/>
+        <mass value="0.012"/>
+        <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+      </inertial>
+    </link>
+
+    <!-- REP-103 optical frame at lens; Z forward along view axis -->
+    <joint name="${link_name}_optical_joint" type="fixed">
+      <parent link="${link_name}_link"/>
+      <child link="${link_name}_optical_frame"/>
+      <origin xyz="0 0 ${wrist_cam_visual_z + wrist_cam_pcb_thick + wrist_cam_lens_h}" rpy="-1.5708 0 -1.5708"/>
+    </joint>
+
+    <link name="${link_name}_optical_frame"/>
+  </xacro:macro>
+
+</robot>

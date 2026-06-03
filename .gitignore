@@ -1,0 +1,20 @@
+# Colcon
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Vendor clone (meshes vendored in so101_description/meshes/)
+src/SO-ARM100/

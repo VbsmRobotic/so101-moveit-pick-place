@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<!-- Author: Vahid Behtaji <vahidbehtaji2013@gmail.com> -->
+<!-- World frame, optional pick target, and cameras (merged with vendor SO101 URDF in launch). -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="so101_extras">
+
+  <xacro:arg name="camera_mode" default="overhead"/>
+
+  <material name="target_green">
+    <color rgba="0.1 0.8 0.2 0.9"/>
+  </material>
+  <material name="target_blue">
+    <color rgba="0.15 0.35 0.95 0.9"/>
+  </material>
+
+  <!-- Planning / perception root for fixed cameras -->
+  <link name="world"/>
+
+  <!-- Single URDF root: attach vendor base_link to world -->
+  <joint name="world_base_joint" type="fixed">
+    <parent link="world"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Demo pick target (manual or perception can update via TF / params later) -->
+  <link name="pick_target_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.015"/>
+      </geometry>
+      <material name="target_green"/>
+    </visual>
+  </link>
+
+  <joint name="pick_target_joint" type="fixed">
+    <parent link="world"/>
+    <child link="pick_target_link"/>
+    <!-- Default pick location (metres, world frame); tune for your table -->
+    <!-- Reachable height for SO101 in MoveIt demo (tune for your table) -->
+    <origin xyz="0.31 0.0 0.12" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Drop / place location (second target for pick-and-place demo) -->
+  <link name="place_target_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.015"/>
+      </geometry>
+      <material name="target_blue"/>
+    </visual>
+  </link>
+
+  <joint name="place_target_joint" type="fixed">
+    <parent link="world"/>
+    <child link="place_target_link"/>
+    <!-- Offset along +X from pick (easier than lateral Y for SO101) -->
+    <origin xyz="0.322 0.0 0.12" rpy="0 0 0"/>
+  </joint>
+
+  <xacro:include filename="$(find so101_description)/urdf/sensors/camera_mounts.xacro"/>
+  <xacro:so101_cameras camera_mode="$(arg camera_mode)"/>
+
+</robot>

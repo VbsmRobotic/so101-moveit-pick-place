@@ -1,0 +1,51 @@
+# Author: Vahid Behtaji <vahidbehtaji2013@gmail.com>
+# HBVCAM F2170HD — SO-ARM101 wrist UVC kit (AliExpress / LeRobot compatible)
+# Sensor: OV2720, 1080p, 86 deg wide-angle (4 mm lens), USB (V D- D+ G)
+
+camera:
+  name: wrist_camera
+  model: HBVCAM_F2170HD
+  parent_frame: camera_holder_link
+  child_frame: wrist_camera_link
+  optical_frame: wrist_camera_optical_frame
+
+  specs:
+    resolution_max: [1920, 1080]
+    fov_horizontal_deg: 86
+    sensor: OV2720
+    interface: USB
+
+  gripper_center:
+    parent: gripper_link
+    link: gripper_center_link
+    xyz: [0.010, 0.009, -0.012]
+    rpy: [0.0, 0.0, 0.0]
+
+  camera_holder:
+    parent: gripper_center_link
+    link: camera_holder_link
+    xyz: [-0.002683, 0.046179, -0.027]
+    rpy: [1.570796, 0.0, -1.522114]
+
+  camera_in_holder:
+    parent: camera_holder_link
+    # PCB back on holder plate; +Z = lens / optical axis (plate pitch 0.73 rad)
+    xyz: [-0.017034, -0.000247, 0.017489]
+    rpy: [-3.069912, -1.570797, -2.098671]
+
+  image:
+    # LeRobot / SO-ARM100 guide: use 640x480 @ 30 for control pipelines
+    width: 640
+    height: 480
+    fps: 30
+
+  intrinsics:
+    # fx from 86 deg HFOV at width=640: fx = w / (2*tan(hfov/2))
+    camera_matrix:
+      rows: 3
+      cols: 3
+      data: [342.0, 0.0, 320.0, 0.0, 342.0, 240.0, 0.0, 0.0, 1.0]
+    distortion_model: plumb_bob
+    distortion_coefficients: [0.0, 0.0, 0.0, 0.0, 0.0]
+
+  target_frame_for_moveit: base_link

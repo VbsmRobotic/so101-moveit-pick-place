@@ -1,0 +1,23 @@
+# Author: Vahid Behtaji <vahidbehtaji2013@gmail.com>
+# TF frame reference for pick-and-place pipeline documentation
+
+frames:
+  world: "Global / simulation root; fixed overhead camera attaches here."
+  base_link: "Robot base — MoveIt planning frame (SO101 URDF)."
+  gripper_frame_link: "MoveIt tool / IK tip (vendor URDF)."
+  gripper_center_link: "Centre of jaw opening — grasp / perception reference."
+  camera_holder_link: "Blue wrist camera holder (SO-ARM101 mount STL)."
+  pick_target_link: "Green ball — pick location (default pose in world; update from perception)."
+  place_target_link: "Blue ball — drop / place location (world frame)."
+  overhead_camera_link: "Fixed camera housing frame."
+  overhead_camera_optical_frame: "Camera optical frame (REP-103: Z forward)."
+  wrist_camera_link: "32 mm camera module inside holder opening."
+  wrist_camera_optical_frame: "Wrist camera optical frame (REP-103)."
+
+transform_chain_for_moveit:
+  description: >
+    Perception estimates pose in camera_optical_frame (or object frame).
+    Use tf2 to transform target pose to base_link before MoveIt setPoseTarget().
+  example: "pick_target_link -> base_link"  # or camera_frame -> base_link
+
+recommended_ee_frame: gripper_frame_link

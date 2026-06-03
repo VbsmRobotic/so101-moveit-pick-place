@@ -1,0 +1,39 @@
+# Author: Vahid Behtaji <vahidbehtaji2013@gmail.com>
+/**:
+  ros__parameters:
+    planning_group: manipulator
+    planning_frame: base_link
+    end_effector_link: gripper_frame_link
+    pick_frame: pick_target_link
+    place_frame: place_target_link
+    pre_grasp_offset_z: 0.08
+    grasp_offset_z: 0.04
+    retreat_offset_z: 0.12
+    pre_place_offset_z: 0.10
+    place_offset_z: 0.04
+    # Only used when position_only_goal is false
+    goal_orientation_x: 0.0
+    goal_orientation_y: 0.0
+    goal_orientation_z: 0.0
+    goal_orientation_w: 1.0
+    position_only_goal: false
+    use_target_frame_orientation: false
+    use_current_ee_orientation: true
+    orientation_tolerance: 0.5
+    position_tolerance: 0.02
+    move_to_ready: true
+    approach_z_min: 0.17
+    staged_motion: true
+    place_shoulder_pan_offset: -0.18
+    planning_pipeline: pilz_industrial_motion_planner
+    planning_planner: PTP
+    joint_planning_pipeline: ompl
+    velocity_scaling: 0.15
+    acceleration_scaling: 0.15
+    planning_time_s: 10.0
+    gripper_open: 0.0
+    gripper_closed: 1.2
+    gripper_action: gripper_controller/follow_joint_trajectory
+    tf_timeout_s: 5.0
+    wait_after_execute_s: 1.0
+    startup_wait_s: 30.0
